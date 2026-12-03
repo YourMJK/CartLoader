@@ -10,9 +10,11 @@ public class CustomMinecartConfiguration {
 	public final boolean enabled;
 	public final boolean craftable;
 	public final Material craftingRecipeIngredient;
+	public final boolean playerLikePhysics;
 	
 	public CustomMinecartConfiguration(ConfigurationSection config) {
 		this.enabled = config.getBoolean("enabled", true);
+		this.playerLikePhysics = config.getBoolean("player-like-physics", true);
 		
 		boolean craftable = config.getBoolean("craftable", false);
 		Material craftingRecipeIngredient = Configuration.getMaterialFromKey(config.getString("crafting-recipe-ingredient", "minecraft:map"));
@@ -31,6 +33,7 @@ public class CustomMinecartConfiguration {
 			"enabled=" + enabled +
 			", craftable=" + craftable +
 			", craftingRecipeIngredient=" + craftingRecipeIngredient +
+			", playerLikePhysics=" + playerLikePhysics +
 			'}';
 	}
 }

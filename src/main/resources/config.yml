@@ -26,6 +26,9 @@ custom-minecarts:
   # Configure the shapeless crafting recipe consisting of some type of minecart and the following ingredient
   # to get a corresponding custom chunk loading minecart.
   crafting-recipe-ingredient: 'minecraft:map'
+  
+  # Make custom container minecarts (chest/hopper) retain momentum like minecarts with a player
+  player-like-physics: true
 
 
 # Radius of the region of chunks around a moving minecart to load (in chunks).
