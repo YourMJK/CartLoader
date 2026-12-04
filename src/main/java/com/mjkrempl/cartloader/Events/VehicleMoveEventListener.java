@@ -15,6 +15,7 @@ import org.bukkit.util.Vector;
 
 import javax.annotation.Nullable;
 import java.util.Set;
+import java.util.Arrays;
 
 public class VehicleMoveEventListener implements Listener {
 	private final GlobalChunkManager chunkManager;
@@ -22,29 +23,33 @@ public class VehicleMoveEventListener implements Listener {
 	private final @Nullable CustomMinecartEntityCache entityCache;
 	private final double speedThreshold;
 	private final int updateInterval;
-	private final boolean playerLikePhysics;
+	private static final double VANILLA_EMPTY_CONTAINER_DRAG = 0.98;
+	private static final double VANILLA_FULL_CONTAINER_DRAG_PENALTY = 0.01;
+	private static final double VANILLA_PASSENGER_DRAG = 0.997;
+	private static final double MIN_MOVING_SPEED_SQUARED = 0.0025; // speed < 0.05
 	
-	public VehicleMoveEventListener(GlobalChunkManager chunkManager, @Nullable Set<EntityType> entityTypes, @Nullable CustomMinecartEntityCache entityCache, double speedThreshold, int updateInterval, boolean playerLikePhysics) {
+	private final boolean customMinecartsHavePlayerLikeMomentum;
+	
+	public VehicleMoveEventListener(GlobalChunkManager chunkManager, @Nullable Set<EntityType> entityTypes, @Nullable CustomMinecartEntityCache entityCache, double speedThreshold, int updateInterval, boolean customMinecartsHavePlayerLikeMomentum) {
 		this.chunkManager = chunkManager;
 		this.entityTypes = entityTypes;
 		this.entityCache = entityCache;
 		this.speedThreshold = speedThreshold;
 		this.updateInterval = updateInterval;
-		this.playerLikePhysics = playerLikePhysics;
+		this.customMinecartsHavePlayerLikeMomentum = customMinecartsHavePlayerLikeMomentum;
 	}
 	
 	@EventHandler
 	public void onVehicleMove(VehicleMoveEvent event) {
 		Vehicle vehicle = event.getVehicle();
-		boolean custom = isCustomMinecart(vehicle);
+		boolean isCustomMinecart = isCustomMinecart(vehicle);
+		if (!isSpecifiedMinecartType(vehicle) && !isCustomMinecart) return;
 		
-		// Ignore non-specified and non-custom vehicles
-		if (!isSpecifiedMinecartType(vehicle) && !custom) return;
-		
-		// Compensate vanilla container minecart drag so custom chunk-loading carts glide like passenger carts
-		if (custom && playerLikePhysics && vehicle instanceof Minecart minecart && vehicle instanceof InventoryHolder holder) {
-			applyPlayerLikePhysics(minecart, holder);
+		boolean isContainerMinecart = vehicle instanceof Minecart && vehicle instanceof InventoryHolder;
+		if (isCustomMinecart && customMinecartsHavePlayerLikeMomentum && isContainerMinecart) {
+			applyPlayerLikeMomentum((Minecart) vehicle, (InventoryHolder) vehicle);
 		}
+
 		
 		double speed = vehicle.getVelocity().length();
 		int ticks = vehicle.getTicksLived();
@@ -55,26 +60,24 @@ public class VehicleMoveEventListener implements Listener {
 		}
 	}
 	
-	private void applyPlayerLikePhysics(Minecart minecart, InventoryHolder holder) {
+	private void applyPlayerLikeMomentum(Minecart minecart, InventoryHolder holder) {
 		// Apply only while on rails so derailments or resting carts behave naturally
 		if (!Tag.RAILS.isTagged(minecart.getLocation().getBlock().getType())) return;
 		
 		Vector vel = minecart.getVelocity();
 		double horizontalSpeedSq = vel.getX() * vel.getX() + vel.getZ() * vel.getZ();
 		// Do not push nearly stopped carts (e.g., stopped by CraftBook [Brake] or unloaded station)
-		if (horizontalSpeedSq < 0.0025) return; // speed < 0.05
+		if (horizontalSpeedSq < MIN_MOVING_SPEED_SQUARED) return;
 		
 		// Vanilla container drag: 0.98 when empty, down to 0.97 when full; player-occupied cart is 0.997
 		ItemStack[] contents = holder.getInventory().getContents();
-		int filledSlots = 0;
-		for (ItemStack item : contents) {
-			if (item != null && !item.getType().isAir()) {
-				filledSlots++;
-			}
-		}
+		long filledSlots = Arrays.stream(contents)
+			.filter(item -> item != null && !item.getType().isAir())
+			.count();
+		
 		double fillRatio = contents.length > 0 ? (double) filledSlots / contents.length : 0.0;
-		double vanillaDrag = 0.98 - (0.01 * fillRatio);
-		double compensation = 0.997 / vanillaDrag;
+		double vanillaDrag = VANILLA_EMPTY_CONTAINER_DRAG - (VANILLA_FULL_CONTAINER_DRAG_PENALTY * fillRatio);
+		double compensation = VANILLA_PASSENGER_DRAG / vanillaDrag;
 		
 		vel.setX(vel.getX() * compensation);
 		vel.setZ(vel.getZ() * compensation);

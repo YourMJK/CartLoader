@@ -28,8 +28,7 @@ custom-minecarts:
   crafting-recipe-ingredient: 'minecraft:map'
   
   # Make custom container minecarts (chest/hopper) retain momentum like minecarts with a player
-  player-like-physics: true
-
+  player-like-momentum: true
 
 # Radius of the region of chunks around a moving minecart to load (in chunks).
 # Region will be a square of side length (radius*2 + 1) with the minecart's current chunk in the center.
