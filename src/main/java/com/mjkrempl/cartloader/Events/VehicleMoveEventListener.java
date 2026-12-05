@@ -18,16 +18,16 @@ import java.util.Set;
 import java.util.Arrays;
 
 public class VehicleMoveEventListener implements Listener {
-	private final GlobalChunkManager chunkManager;
-	private final @Nullable Set<EntityType> entityTypes;
-	private final @Nullable CustomMinecartEntityCache entityCache;
-	private final double speedThreshold;
-	private final int updateInterval;
 	private static final double VANILLA_EMPTY_CONTAINER_DRAG = 0.98;
 	private static final double VANILLA_FULL_CONTAINER_DRAG_PENALTY = 0.01;
 	private static final double VANILLA_PASSENGER_DRAG = 0.997;
 	private static final double MIN_MOVING_SPEED_SQUARED = 0.0025; // speed < 0.05
 	
+	private final GlobalChunkManager chunkManager;
+	private final @Nullable Set<EntityType> entityTypes;
+	private final @Nullable CustomMinecartEntityCache entityCache;
+	private final double speedThreshold;
+	private final int updateInterval;
 	private final boolean customMinecartsHavePlayerLikeMomentum;
 	
 	public VehicleMoveEventListener(GlobalChunkManager chunkManager, @Nullable Set<EntityType> entityTypes, @Nullable CustomMinecartEntityCache entityCache, double speedThreshold, int updateInterval, boolean customMinecartsHavePlayerLikeMomentum) {
@@ -43,7 +43,10 @@ public class VehicleMoveEventListener implements Listener {
 	public void onVehicleMove(VehicleMoveEvent event) {
 		Vehicle vehicle = event.getVehicle();
 		boolean isCustomMinecart = isCustomMinecart(vehicle);
+		
+		// Ignore non-specified and non-custom vehicles
 		if (!isSpecifiedMinecartType(vehicle) && !isCustomMinecart) return;
+
 		
 		boolean isContainerMinecart = vehicle instanceof Minecart && vehicle instanceof InventoryHolder;
 		if (isCustomMinecart && customMinecartsHavePlayerLikeMomentum && isContainerMinecart) {
