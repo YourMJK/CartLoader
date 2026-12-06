@@ -116,7 +116,8 @@ public final class CartLoader extends JavaPlugin {
 			vehicleEventEntityTypes,
 			vehicleEventEntityCache,
 			config.speedThreshold,
-			config.updateInterval
+			config.updateInterval,
+			config.customMinecarts.playerLikeMomentum
 		));
 		registerEventListener(new ChunkEventListener(this, chunkManager));
 		registerEventListener(new PlayerEventListener(this, chunkManager));
