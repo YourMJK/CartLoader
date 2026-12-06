@@ -190,7 +190,7 @@ public final class CartLoader extends JavaPlugin {
 	
 	private String getMCVersion() {
 		String version = getServer().getBukkitVersion();
-		String[] versionComponents = version.split("-");
+		String[] versionComponents = version.split("(-|\\.build)");
 		if (versionComponents.length == 0) return null;
 		return versionComponents[0];
 	}
