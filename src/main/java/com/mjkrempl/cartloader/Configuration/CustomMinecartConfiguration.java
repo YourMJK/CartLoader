@@ -14,7 +14,6 @@ public class CustomMinecartConfiguration {
 	
 	public CustomMinecartConfiguration(ConfigurationSection config) {
 		this.enabled = config.getBoolean("enabled", true);
-		this.playerLikeMomentum = config.getBoolean("player-like-momentum", true);
 		
 		boolean craftable = config.getBoolean("craftable", false);
 		Material craftingRecipeIngredient = Configuration.getMaterialFromKey(config.getString("crafting-recipe-ingredient", "minecraft:map"));
@@ -25,6 +24,7 @@ public class CustomMinecartConfiguration {
 		
 		this.craftable = craftable;
 		this.craftingRecipeIngredient = craftingRecipeIngredient;
+		this.playerLikeMomentum = config.getBoolean("player-like-momentum", false);
 	}
 	
 	@Override
